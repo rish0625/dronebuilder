@@ -3,7 +3,7 @@
 "and a maximum speed. "
 
 # Motor Basics: T = k_t*omega^2, where T is thrust, k_t is the thrust constant, and omega is the angular velocity in rad/s.
-# Q = k_q * omega, where Q is torque, k_q is the torque constant, and omega is the angular velocity in rad/s.
+# Q = k_q * omega^2, where Q is torque, k_q is the torque constant, and omega is the angular velocity in rad/s.
 
 
 
