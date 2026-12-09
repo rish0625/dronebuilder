@@ -49,10 +49,11 @@ def create_editor():
     # Keep the drawing, component table, and controls in separate areas so
     # changing a value does not require rebuilding the whole figure.
     fig = plt.figure(figsize=(14, 8), facecolor="#f3f6fb")
-    ax = fig.add_axes([0.05, 0.35, 0.40, 0.56], facecolor="#fbfcff")
-    table_ax = fig.add_axes([0.49, 0.35, 0.48, 0.56], facecolor="#fbfcff")
+    ax = fig.add_axes([0.05, 0.41, 0.40, 0.45], facecolor="#fbfcff")
+    table_ax = fig.add_axes([0.49, 0.41, 0.48, 0.45], facecolor="#fbfcff")
 
-    fig.suptitle("Quadcopter mass and layout editor", fontsize=17, weight="bold", color="#26334a")
+    fig.suptitle("Quadcopter mass and layout editor", y=0.98, fontsize=17,
+                 weight="bold", color="#26334a")
     
     ax.set_title("Top view", loc="left", fontsize=12, color="#37445b", pad=10)
     ax.set_aspect("equal")
@@ -76,8 +77,6 @@ def create_editor():
     ax.legend(loc="upper right", frameon=False)
 
     table_ax.axis("off")
-    table_ax.set_title("Component masses and centroid positions", pad=12)
-
     # The user can type a value and press Enter to update the model.
     fields = [
         ("Arm length (m)", arm_length, 0.10, 0.60),
@@ -86,9 +85,33 @@ def create_editor():
         ("Frame mass (g)", frame_mass, 50, 1000),
     ]
 
-    field_ys = (0.245, 0.185, 0.125, 0.065)
-    entry_axes = [fig.add_axes([0.23, y, 0.70, 0.035]) for y in field_ys]
-    entries = [TextBox(axis, label, initial=f"{value:g}", color="#ffffff",
+    # Give the live results most of the lower row and keep the input fields in
+    # a smaller panel beside them.
+    stats_ax = fig.add_axes([0.05, 0.07, 0.63, 0.27], facecolor="#eaf0f8")
+    stats_ax.set_xticks([])
+    stats_ax.set_yticks([])
+    for spine in stats_ax.spines.values():
+        spine.set_color("#dce3ed")
+    stats_ax.set_title("Live mass properties", loc="left", fontsize=10,
+                       color="#37445b", pad=7)
+    stats_text = stats_ax.text(0.02, 0.83, "", va="top", ha="left",
+                               fontsize=8, family="monospace", color="#26334a",
+                               transform=stats_ax.transAxes)
+
+    controls_ax = fig.add_axes([0.72, 0.07, 0.25, 0.27], facecolor="#eaf0f8")
+    controls_ax.set_xticks([])
+    controls_ax.set_yticks([])
+    for spine in controls_ax.spines.values():
+        spine.set_color("#dce3ed")
+    controls_ax.set_title("Adjust values", loc="left", fontsize=10,
+                          color="#37445b", pad=7)
+    field_ys = (0.255, 0.195, 0.135, 0.075)
+    entry_axes = [fig.add_axes([0.82, y, 0.13, 0.035]) for y in field_ys]
+    label_centers = (0.765, 0.543, 0.320, 0.098)
+    for (label, _value, _minimum, _maximum), y in zip(fields, label_centers):
+        controls_ax.text(0.04, y, label, ha="left", va="center", fontsize=8,
+                         color="#37445b", transform=controls_ax.transAxes)
+    entries = [TextBox(axis, "", initial=f"{value:g}", color="#ffffff",
                        hovercolor="#f3f6fb", label_pad=0.04)
                for axis, (label, value, _minimum, _maximum)
                in zip(entry_axes, fields)]
@@ -149,8 +172,8 @@ def create_editor():
             )
 
             table.auto_set_font_size(False)
-            table.set_fontsize(9)
-            table.scale(1.0, 1.55)
+            table.set_fontsize(8.5)
+            table.scale(1.0, 1.15)
 
             for (row, col), cell in table.get_celld().items():
                 cell.set_edgecolor("#dce3ed")
@@ -165,19 +188,23 @@ def create_editor():
                 for col_index, value in enumerate(row):
                     table[(row_index, col_index)].get_text().set_text(value)
 
-        table_ax.set_title(
-            f"Component masses and centroid positions\nTotal: {drone.get_total_mass():.1f} g", loc="left", fontsize=12, color="#37445b", pad=12,
-        )
-        fig.canvas.draw_idle()
-
+        table_ax.set_title("Component masses and centroid positions",
+                           loc="left", fontsize=12, color="#37445b", pad=12)
+        # Mass is stored in grams, while the inertia function converts it to
+        # kilograms. The center of gravity stays in metres.
         mass = calculate_total_mass(drone)
         cg = calculate_center_of_mass(drone)
         inertia = calculate_inertia_tensor(drone)
-
-        print("Total mass (kg):", mass)
-        print("Center of gravity (m):", cg)
-        print("Inertia tensor (kg*m^2):")
-        print(inertia)
+        tensor_rows = "\n".join(
+            "  [" + ", ".join(f"{value:.6f}" for value in row) + "]"
+            for row in inertia
+        )
+        stats_text.set_text(
+            f"Total mass: {mass:.1f} g ({mass / 1000:.3f} kg)    "
+            f"Center of gravity (m): ({cg[0]:.4f}, {cg[1]:.4f}, {cg[2]:.4f})\n"
+            f"Inertia tensor (kg*m^2):\n{tensor_rows}"
+        )
+        fig.canvas.draw_idle()
 
     def submit_entry(index, text):
         # Ignore invalid text and keep entered values in a sensible range.
