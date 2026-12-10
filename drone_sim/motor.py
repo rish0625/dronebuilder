@@ -10,19 +10,19 @@
 import numpy as np
 
 def rpm_to_rad_s(rpm):
-    """Convert motor speed from RPM to rad/s."""
+    #Converting motor speed from RPM to rad/s.
     return rpm * (2 * np.pi / 60)
 
 
 def calculate_thrust(rpm, k_t):
-    """Calculate static propeller thrust in Newtons."""
+    #Calculating static propeller thrust in Newtons.
     omega = rpm_to_rad_s(rpm)
     thrust = k_t * omega**2
 
     return thrust
 
 def calculate_torque(rpm, k_q):
-    """Calculate static propeller torque in Newton-meters."""
+    #Calculating static propeller torque in Newton-meters.
     omega = rpm_to_rad_s(rpm)
 
     torque = k_q * omega**2

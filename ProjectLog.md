@@ -23,3 +23,11 @@ in different scenarios of input
 *Day 4*
 * Testing the other two mass_properties.py functions in the test_mass_prop.py file. Center of mass test and moment of inertia test failed because there is no default class, so that is a capability I will add
 * Solved the first test case failure by adding extra component values so default case doesn't need to be called.
+
+*Day 20*
+* Designed a GUI interface with the goal of creating a slider that can update specific values and thus the drones characteristics
+* Added total mass, center of gravity, and moment of inertia tensor calculations, and included them in the visual interface
+
+*Day 21*
+* Added a forces file that does the drone dynamics: motor, total and max thrust, reaction and total moment, gravitational force, net level force, hover rpm, and a ratio between thrust and weight.
+* Developed a testing file for all flight physics, wheich creates a test dron object and compares force functions to correct output.
