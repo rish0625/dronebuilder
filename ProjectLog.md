@@ -31,3 +31,7 @@ in different scenarios of input
 *Day 21*
 * Added a forces file that does the drone dynamics: motor, total and max thrust, reaction and total moment, gravitational force, net level force, hover rpm, and a ratio between thrust and weight.
 * Developed a testing file for all flight physics, wheich creates a test dron object and compares force functions to correct output.
+
+*Day 22*
+* Created a coordinate transform class that translates forces into vertical and horizontal directions, going from World from to Body from and back. This includes rotations in all three axises, combined drone attitude, proper rotation validation, and rotation matrix validation.
+* Devised a test program to check the math and physics calculations for all coordinate transform functions

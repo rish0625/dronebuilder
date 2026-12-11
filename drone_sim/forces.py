@@ -10,6 +10,8 @@ from drone_sim.mass_properties import (
     calculate_center_of_mass
 )
 
+from drone_sim.coordinate_transforms import body_to_world
+
 GRAVITY = 9.81
 
 # This checks each RPM command and clamps it to the motor's physical range.
@@ -140,3 +142,17 @@ def calculate_thrust_to_weight(drone):
     weight = calculate_total_mass(drone) / 1000.0 * GRAVITY
     return max_thrust / weight
 
+def calculate_net_force(drone, motor_rpms, roll, pitch, yaw):
+    #Calculate net force in the world frame.
+    thrust_body = calculate_total_thrust(drone, motor_rpms) # Calculate thrust in the body frame
+    thrust_world = body_to_world(thrust_body, roll, pitch, yaw) # Transform thrust into the world frame
+    gravity_world = calculate_gravity(drone) # Gravity is already in the world frame
+    return thrust_world + gravity_world
+
+def calculate_net_force_level(drone, motor_rpms):
+    return calculate_net_force(
+        drone, motor_rpms,
+        roll=0,
+        pitch=0,
+        yaw=0
+    )
