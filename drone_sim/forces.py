@@ -121,6 +121,8 @@ def calculate_hover_rpm(drone):
         mass_kg * GRAVITY / total_k_t
     )
     rpm_hover = omega_hover * 60 / (2 * np.pi)
+    if any(rpm_hover > motor.get_max_rpm() for motor in drone.motors):
+        raise ValueError("Insufficient motor thrust to hover.")
     return rpm_hover
 
 # This calculates upward thrust with every motor running at its maximum RPM.
@@ -156,3 +158,28 @@ def calculate_net_force_level(drone, motor_rpms):
         pitch=0,
         yaw=0
     )
+
+def calculate_altitude_hold_rpm(drone, roll, pitch):
+    #Equal RPM required for zero vertical acceleration.
+
+    mass_kg = calculate_total_mass(drone) / 1000.0
+    vertical_factor = np.cos(roll) * np.cos(pitch)
+    if vertical_factor <= 1e-8:
+        raise ValueError("Cannot maintain altitude at this orientation.")
+
+    required_thrust = mass_kg * GRAVITY / vertical_factor
+    total_k_t = sum(
+        motor.get_thrust_coefficient()
+        for motor in drone.motors
+    )
+
+    if total_k_t <= 0:
+        raise ValueError("Invalid thrust coefficients.")
+
+    omega = np.sqrt(required_thrust / total_k_t)
+    rpm = omega * 60 / (2 * np.pi)
+    if any(rpm > motor.get_max_rpm()
+           for motor in drone.motors):
+        raise ValueError("Insufficient motor thrust.")
+
+    return rpm

@@ -33,5 +33,13 @@ in different scenarios of input
 * Developed a testing file for all flight physics, wheich creates a test dron object and compares force functions to correct output.
 
 *Day 22*
-* Created a coordinate transform class that translates forces into vertical and horizontal directions, going from World from to Body from and back. This includes rotations in all three axises, combined drone attitude, proper rotation validation, and rotation matrix validation.
+* Created a coordinate transform script that translates forces into vertical and horizontal directions, going from World from to Body from and back. This includes rotations in all three axises, combined drone attitude, proper rotation validation, and rotation matrix validation.
 * Devised a test program to check the math and physics calculations for all coordinate transform functions
+
+*Day 24*
+* Created a dynamics script that takes force calculations and calculates linear and angular dynamics, and follow into 4 governing equations solved in one function. 
+* Debugged some issues in dynamics.py where mass wasn't calculated in g versus kg, in main.py I had initially limited motor RPM and for specific drone that I am working on, I had to increase the RPM limit, and in forces.py the hover calculation now can report whether motors can or can't produce enough thrust
+* Also included a test_dynamics.py that creates a GUI through create_editor(), sending to pytest tests with self-contained drone values
+
+*Goals for Final Project before Last Update*
+--> I want this project to serve as a physics calculator for any drone that I intend to build, so I want it to be able to take frame, motor, and other characteristics from a user who bought the parts or are looking online to build one, and wants to see a simulated output.

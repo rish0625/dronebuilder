@@ -37,7 +37,7 @@ def create_editor():
     # flight controller and propeller masses stay fixed for now.
     positions_now = positions(arm_length)
     frame = Frame(frame_mass, (arm_length * 2, arm_length * 2, 0.02), positions_now)
-    motors = [Motor(motor_mass, p, 1e-6, 1e-7, 12.0, 10000,
+    motors = [Motor(motor_mass, p, 1e-6, 1e-7, 12.0, 20000,
                     1 if index % 2 == 0 else -1)
               for index, p in enumerate(positions_now)]
     
