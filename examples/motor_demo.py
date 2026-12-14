@@ -1,4 +1,5 @@
-"""Demonstration of motor performance calculations."""
+#Demonstration of motor thrust and torque calculations for a given RPM and propeller coefficients.
+
 from drone_sim.motor import (
     rpm_to_rad_s,
     calculate_thrust,

@@ -1,3 +1,6 @@
+# This was my initial attempt at a GUI for editing the drone mass model. It is not currently used in the main simulation, but it can be run as a standalone script to visualize and modify the drone's mass properties. 
+# The GUI allows users to adjust component masses, positions, and motor performance.
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle

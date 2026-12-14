@@ -49,3 +49,6 @@ in different scenarios of input
 * Added a motor trim solver and made antennas default to an empty list.
 * Matlib plot was very slow to load the entire simulation, I initially decided to switch to Streamlist as an browser to display the GUI, but that was incompatible with ARM64. Instead, I looked online and watched some tutorials on how to create a local browser with HTML, CSS and Java, and integrated that into the project.
 * Went over all the code and made final comments to explain all code blocks.
+
+*Day 26*
+* Added more comments, and updated ReadMe

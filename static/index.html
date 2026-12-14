@@ -1,14 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- Declare UTF-8 so engineering symbols and punctuation render correctly. -->
   <meta charset="utf-8">
+  <!-- Keep the form and SVG previews usable on narrow phone-sized screens. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DroneBuilder</title>
+  <!-- The Python server maps this URL to the local static/styles.css file. -->
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
 <header><h1>DroneBuilder</h1><p>Browser based quadcopter design and flight analysis</p></header>
 <main>
+  <!-- data-panel values connect these buttons to the section IDs below;
+       static/app.js toggles the active class when a tab is selected. -->
   <!-- Tabs guide users from project instructions through design and results. -->
   <nav>
     <button class="tab active" data-panel="overview">Start here</button>
@@ -49,6 +54,9 @@
       <div class="card">
         <h2>Drone configuration</h2>
         <div class="grid">
+          <!-- data-key names are the configuration keys consumed by app.js and app.py.
+               min/step/value provide sensible browser controls and starter values;
+               Python performs the authoritative validation for submitted requests. -->
           <label>Arm length (m)<input data-key="arm_length" type="number" min="0.05" max="1" step="0.01" value="0.25"></label>
           <label>Frame mass (g)<input data-key="frame_mass" type="number" min="1" step="1" value="150"></label>
           <label>Each motor mass (g)<input data-key="motor_mass" type="number" min="1" step="1" value="50"></label>
@@ -65,6 +73,8 @@
         </div>
         <h3>Motor spin viewed from above (+1 CCW, −1 CW)</h3>
         <div class="grid">
+          <!-- data-spin marks each motor's rotation sign; app.js collects them
+               in DOM order so the values line up with the four motor objects. -->
           <label>Motor 1<input data-spin="0" type="number" min="-1" max="1" step="2" value="1"></label>
           <label>Motor 2<input data-spin="1" type="number" min="-1" max="1" step="2" value="-1"></label>
           <label>Motor 3<input data-spin="2" type="number" min="-1" max="1" step="2" value="1"></label>
@@ -72,6 +82,8 @@
         </div>
         <h3>Component position (m)</h3>
         <div class="grid">
+          <!-- data-position groups coordinates by component and data-axis maps
+               0/1/2 to X/Y/Z, the coordinate order used by the physics model. -->
           <label>Battery X<input data-position="battery" data-axis="0" type="number" min="-1" max="1" step="0.01" value="0"></label>
           <label>Battery Y<input data-position="battery" data-axis="1" type="number" min="-1" max="1" step="0.01" value="0"></label>
           <label>Battery Z<input data-position="battery" data-axis="2" type="number" min="-1" max="1" step="0.01" value="0"></label>
@@ -82,9 +94,11 @@
       </div>
       <div class="card">
         <h2>Top view</h2>
+        <!-- app.js generates SVG shapes here after /api/analyze returns the CG. -->
         <svg id="layout" viewBox="0 0 440 320" role="img" aria-label="Top view of the drone layout"></svg>
         <p class="muted">Blue circles: motors · orange square: battery · green diamond: other electronics · red cross: center of gravity</p>
         <div id="design-metrics" class="metrics"></div>
+        <!-- Separate error regions keep each workflow's messages close to its controls. -->
         <div id="design-error" class="error"></div>
       </div>
     </div>
@@ -112,6 +126,8 @@
         <label>Starting altitude (m)<input id="initial-altitude" type="number" min="0.01" step="1" value="10"></label>
         <label>Duration (s)<input id="duration" type="number" min="0.01" step="0.1" value="3"></label>
         <label>Time step (s)<input id="dt" type="number" min="0.001" step="0.01" value="0.02"></label>
+        <!-- data-rpm identifies the four simulation commands; app.js packages
+             them in order as motor_rpms for the /api/simulate request. -->
         <label>Motor 1 RPM<input data-rpm="0" type="number" min="0" step="100" value="15000"></label>
         <label>Motor 2 RPM<input data-rpm="1" type="number" min="0" step="100" value="15000"></label>
         <label>Motor 3 RPM<input data-rpm="2" type="number" min="0" step="100" value="15000"></label>
@@ -119,11 +135,13 @@
       </div>
       <p><button id="simulate" class="primary">Run simulation</button></p>
       <div id="simulation-error" class="error"></div>
+      <!-- app.js draws the server's time_s/altitude_m samples into this chart. -->
       <svg id="trajectory" viewBox="0 0 800 360" role="img" aria-label="Altitude versus time"></svg>
       <p id="simulation-result" class="muted"></p>
     </div>
   </section>
 </main>
+<!-- defer lets the browser parse the controls before app.js queries their IDs. -->
 <script src="/static/app.js" defer></script>
 </body>
 </html>
