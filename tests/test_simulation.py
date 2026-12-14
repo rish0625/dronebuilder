@@ -6,6 +6,7 @@ from drone_sim.forces import calculate_hover_rpm
 from drone_sim.simulation import simulate_flight
 
 
+# Keep simulation tests independent of the GUI and hardware.
 @pytest.fixture
 def drone():
     arm = 0.25 / np.sqrt(2)
@@ -27,6 +28,7 @@ def drone():
     return Drone(frame, motors, battery, controller, propellers, [], [])
 
 
+# Check normal trajectories, callable commands, and invalid input handling.
 def test_simulate_free_fall_to_requested_duration(drone):
     state = np.zeros(12)
     state[2] = 100.0

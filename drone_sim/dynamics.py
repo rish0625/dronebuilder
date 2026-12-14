@@ -44,6 +44,7 @@ def calculate_angular_acceleration(drone, motor_rpms, angular_velocity):
     if(np.any(np.linalg.eigvalsh(inertia) <= 0)):
         raise ValueError("Inertia tensor must be positive definite.")
 
+    # Apply Euler's rigid-body equation, including gyroscopic coupling.
     angular_momentum = inertia @ omega
     coupling = np.cross(omega, angular_momentum)
     angular_acceleration = np.linalg.solve(inertia, moments - coupling)
@@ -63,13 +64,13 @@ def equations_of_motion(t, state, drone, motor_rpms):
     roll, pitch, yaw = state[6:9] # phi, theta, psi
     angular_velocity = state[9:12]
 
-    # Translational kinematics
+    # Position changes at the current world-frame velocity.
     position_dot = velocity
-    # Translation dynamics
+    # Forces determine world-frame linear acceleration.
     velocity_dot = calculate_linear_acceleration(drone, motor_rpms, roll, pitch, yaw)
-    # Rotational kinematics
+    # Body rates map to roll, pitch, and yaw rates at the current attitude.
     attitude_dot = body_rates_to_euler_rates(angular_velocity, roll, pitch)
-    # Rotational dynamics
+    # Moments determine body-frame angular acceleration.
     angular_velocity_dot = calculate_angular_acceleration(drone, motor_rpms, angular_velocity)
 
     # Combining all the state derivatives

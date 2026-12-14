@@ -5,9 +5,11 @@ import matplotlib.pyplot as plt
 
 from drone_sim.motor import calculate_thrust
 
-rpm_values = np.linspace(0, 20000, 100)  # RPM range from 0 to 20,000
-k_t = 1e-6  # Example thrust constant for a specific propeller
+# Evaluate a range of motor speeds using an example thrust coefficient.
+rpm_values = np.linspace(0, 20000, 100)
+k_t = 1e-6
 
+# Calculate the thrust at each RPM for the plotted curve.
 thrust_values = [calculate_thrust(rpm, k_t) for rpm in rpm_values]
 
 plt.figure(figsize=(10, 6))

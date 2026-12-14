@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DroneBuilder</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header><h1>DroneBuilder</h1><p>Browser based quadcopter design and flight analysis</p></header>
+<main>
+  <!-- Tabs guide users from project instructions through design and results. -->
+  <nav>
+    <button class="tab active" data-panel="overview">Start here</button>
+    <button class="tab" data-panel="design">Design</button>
+    <button class="tab" data-panel="analysis">Analysis</button>
+    <button class="tab" data-panel="simulation">Simulation</button>
+  </nav>
+
+  <!-- Explain the project workflow, input units, outputs, and model assumptions. -->
+  <section id="overview" class="panel active">
+    <div class="card welcome">
+      <div class="eyebrow">DroneBuilder · design guide</div>
+      <h2>Explore how your parts shape a quadcopter’s balance and flight.</h2>
+      <p>Enter the parts you plan to use, inspect the estimated mass properties and hover requirements, then try motor commands in a six degree of freedom flight model.</p>
+    </div>
+    <div class="card">
+      <h2>How to use the editor</h2>
+      <div class="guide-grid">
+        <div class="guide-card"><b>1 · Enter your parts on Design</b><p>Use measured component masses in grams and positions in metres. Set arm length, motor and propeller performance, battery and electronics placement, and each motor’s rotation direction.</p></div>
+        <div class="guide-card"><b>2 · Review the outputs on Analysis</b><p>See total mass, center of gravity, inertia tensor, estimated hover RPM, per-motor trim RPM, and thrust-to-weight ratio. The top view marks motor positions, battery, electronics, and center of gravity.</p></div>
+        <div class="guide-card"><b>3 · Try a flight on Simulation</b><p>Choose a starting altitude, duration, time step, and RPM for each motor. Run the model to see the predicted altitude curve and whether the drone reaches ground level.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>What to enter and what it means</h2>
+      <div class="guide-grid">
+        <div class="guide-card"><b>Mass and placement</b><p>Enter each listed mass in grams. Arm length and X/Y/Z positions are in metres. The current editor treats frame and flight controller centers as fixed at the origin, and places four motors and propellers symmetrically at the arm ends.</p></div>
+        <div class="guide-card"><b>Motor data</b><p>kₜ and kq are shared by all four motors and use the model’s SI convention: thrust = kₜω² in newtons; torque = kqω² in newton-metres. Maximum RPM is shared; spin direction is set per motor (+1 CCW, −1 CW viewed from above).</p></div>
+        <div class="guide-card"><b>Read the results</b><ul><li>Center of gravity: balance point in metres.</li><li>Inertia: resistance to rotation, in kg·m².</li><li>Hover/trim RPM: estimated motor speed to balance weight and moments.</li><li>Thrust-to-weight: maximum lift divided by weight; above 1 means modeled maximum thrust exceeds weight.</li></ul></div>
+      </div>
+      <p class="note"><b>Model scope:</b> These are engineering estimates using a simplified thrust model. The simulation does not include air drag, battery voltage sag, motor response delay, or flight-controller corrections. Replace the example values with measured specifications for useful design comparisons.</p>
+    </div>
+  </section>
+
+  <!-- Collect design inputs and display the drone's plan-view layout. -->
+  <section id="design" class="panel">
+    <div class="layout">
+      <div class="card">
+        <h2>Drone configuration</h2>
+        <div class="grid">
+          <label>Arm length (m)<input data-key="arm_length" type="number" min="0.05" max="1" step="0.01" value="0.25"></label>
+          <label>Frame mass (g)<input data-key="frame_mass" type="number" min="1" step="1" value="150"></label>
+          <label>Each motor mass (g)<input data-key="motor_mass" type="number" min="1" step="1" value="50"></label>
+          <label>Battery mass (g)<input data-key="battery_mass" type="number" min="1" step="1" value="200"></label>
+          <label>Flight controller mass (g)<input data-key="fc_mass" type="number" min="1" step="1" value="30"></label>
+          <label>Each propeller mass (g)<input data-key="propeller_mass" type="number" min="1" step="1" value="20"></label>
+          <label>Other electronics mass (g)<input data-key="electronics_mass" type="number" min="0" step="1" value="0"></label>
+        </div>
+        <h3>Motor performance (shared by all four motors)</h3>
+        <div class="grid">
+          <label>Thrust coefficient kₜ<input data-key="k_t" type="number" min="0.0000000001" step="any" value="0.000001"></label>
+          <label>Torque coefficient kq<input data-key="k_q" type="number" min="0.0000000001" step="any" value="0.0000001"></label>
+          <label>Maximum RPM<input data-key="max_rpm" type="number" min="100" step="100" value="20000"></label>
+        </div>
+        <h3>Motor spin viewed from above (+1 CCW, −1 CW)</h3>
+        <div class="grid">
+          <label>Motor 1<input data-spin="0" type="number" min="-1" max="1" step="2" value="1"></label>
+          <label>Motor 2<input data-spin="1" type="number" min="-1" max="1" step="2" value="-1"></label>
+          <label>Motor 3<input data-spin="2" type="number" min="-1" max="1" step="2" value="1"></label>
+          <label>Motor 4<input data-spin="3" type="number" min="-1" max="1" step="2" value="-1"></label>
+        </div>
+        <h3>Component position (m)</h3>
+        <div class="grid">
+          <label>Battery X<input data-position="battery" data-axis="0" type="number" min="-1" max="1" step="0.01" value="0"></label>
+          <label>Battery Y<input data-position="battery" data-axis="1" type="number" min="-1" max="1" step="0.01" value="0"></label>
+          <label>Battery Z<input data-position="battery" data-axis="2" type="number" min="-1" max="1" step="0.01" value="0"></label>
+          <label>Electronics X<input data-position="electronics" data-axis="0" type="number" min="-1" max="1" step="0.01" value="0"></label>
+          <label>Electronics Y<input data-position="electronics" data-axis="1" type="number" min="-1" max="1" step="0.01" value="0"></label>
+          <label>Electronics Z<input data-position="electronics" data-axis="2" type="number" min="-1" max="1" step="0.01" value="0"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Top view</h2>
+        <svg id="layout" viewBox="0 0 440 320" role="img" aria-label="Top view of the drone layout"></svg>
+        <p class="muted">Blue circles: motors · orange square: battery · green diamond: other electronics · red cross: center of gravity</p>
+        <div id="design-metrics" class="metrics"></div>
+        <div id="design-error" class="error"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Show mass properties and calculated hover and trim performance. -->
+  <section id="analysis" class="panel">
+    <div class="card">
+      <h2>Flight analysis</h2>
+      <p class="muted">Estimates use the entered component masses, motor coefficients, and layout.</p>
+      <div id="analysis-metrics" class="metrics"></div>
+      <h3>Center of gravity (m)</h3><pre id="cg"></pre>
+      <h3>Inertia tensor (kg·m²)</h3><pre id="inertia"></pre>
+      <h3>Level hover trim RPM per motor</h3><pre id="trim"></pre>
+      <div id="analysis-error" class="error"></div>
+    </div>
+  </section>
+
+  <!-- Let the user set RPMs and inspect the simulated altitude curve. -->
+  <section id="simulation" class="panel">
+    <div class="card">
+      <h2>Flight simulation</h2>
+      <p class="muted">Simulates a level start with fixed RPM commands. The model stops when it reaches ground level while descending.</p>
+      <div class="grid">
+        <label>Starting altitude (m)<input id="initial-altitude" type="number" min="0.01" step="1" value="10"></label>
+        <label>Duration (s)<input id="duration" type="number" min="0.01" step="0.1" value="3"></label>
+        <label>Time step (s)<input id="dt" type="number" min="0.001" step="0.01" value="0.02"></label>
+        <label>Motor 1 RPM<input data-rpm="0" type="number" min="0" step="100" value="15000"></label>
+        <label>Motor 2 RPM<input data-rpm="1" type="number" min="0" step="100" value="15000"></label>
+        <label>Motor 3 RPM<input data-rpm="2" type="number" min="0" step="100" value="15000"></label>
+        <label>Motor 4 RPM<input data-rpm="3" type="number" min="0" step="100" value="15000"></label>
+      </div>
+      <p><button id="simulate" class="primary">Run simulation</button></p>
+      <div id="simulation-error" class="error"></div>
+      <svg id="trajectory" viewBox="0 0 800 360" role="img" aria-label="Altitude versus time"></svg>
+      <p id="simulation-result" class="muted"></p>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

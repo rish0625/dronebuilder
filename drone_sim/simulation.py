@@ -4,12 +4,7 @@ from scipy.integrate import solve_ivp
 from drone_sim.dynamics import equations_of_motion
 
 def simulate_flight(drone, initial_state, motor_rpms, duration=5.0, dt=0.01):
-    """Integrate the 12-element flight state under constant or callable RPMs.
-
-    ``motor_rpms`` may be an RPM sequence or a function of simulation time.
-    The simulation stops at ``duration`` or when the drone reaches ground
-    level while descending.
-    """
+    # Validate the state and time settings before passing them to the integrator.
     initial_state = np.asarray(initial_state, dtype=float)
     if initial_state.shape != (12,):
         raise ValueError("Initial state must have 12 elements.")
@@ -21,8 +16,10 @@ def simulate_flight(drone, initial_state, motor_rpms, duration=5.0, dt=0.01):
     if not np.isfinite(duration) or not np.isfinite(dt) or duration <= 0 or dt <= 0:
         raise ValueError("Duration and timestep must be finite and positive.")
 
+    # Request output samples no farther apart than the selected timestep.
     time_points = np.linspace(0, duration, int(np.ceil(duration / dt)) + 1)
 
+    # Evaluate either a constant RPM vector or a controller function of time.
     def dynamics(t, state):
         # Support constant or time-dependent RPM commands
         rpms = (
@@ -33,12 +30,14 @@ def simulate_flight(drone, initial_state, motor_rpms, duration=5.0, dt=0.01):
 
         return equations_of_motion(t, state, drone, rpms)
 
+    # Stop integration on the descending crossing of ground altitude.
     def ground_contact(t, state):
         return state[2]
 
     ground_contact.terminal = True
     ground_contact.direction = -1
 
+    # Integrate the 12-state equations with SciPy's adaptive RK45 solver.
     solution = solve_ivp(
         dynamics,
         (0, duration),

@@ -8,6 +8,7 @@ from drone_sim.forces import (
     calculate_net_force_level,
     calculate_total_moments,
     calculate_total_thrust,
+    calculate_trim_rpms,
     calculate_thrust_to_weight,
 )
 
@@ -113,6 +114,22 @@ def test_symmetric_hover_has_no_net_moment(drone):
     hover_rpm = calculate_hover_rpm(drone)
     np.testing.assert_allclose(
         calculate_total_moments(drone, [hover_rpm] * 4),
+        [0.0, 0.0, 0.0],
+        atol=1e-10,
+    )
+
+
+def test_trim_rpms_balance_force_and_moment(drone):
+    trim_rpms = calculate_trim_rpms(drone)
+
+    assert np.all(trim_rpms <= [motor.get_max_rpm() for motor in drone.motors])
+    np.testing.assert_allclose(
+        calculate_net_force_level(drone, trim_rpms),
+        [0.0, 0.0, 0.0],
+        atol=1e-10,
+    )
+    np.testing.assert_allclose(
+        calculate_total_moments(drone, trim_rpms),
         [0.0, 0.0, 0.0],
         atol=1e-10,
     )

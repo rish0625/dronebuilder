@@ -160,7 +160,7 @@ def calculate_net_force_level(drone, motor_rpms):
     )
 
 def calculate_altitude_hold_rpm(drone, roll, pitch):
-    #Equal RPM required for zero vertical acceleration.
+    # Find equal motor RPM that offsets weight after tilt reduces vertical thrust.
 
     mass_kg = calculate_total_mass(drone) / 1000.0
     vertical_factor = np.cos(roll) * np.cos(pitch)
@@ -183,3 +183,49 @@ def calculate_altitude_hold_rpm(drone, roll, pitch):
         raise ValueError("Insufficient motor thrust.")
 
     return rpm
+
+
+def calculate_trim_rpms(drone):
+    # Solve individual motor speeds that balance vertical force and all moments.
+
+    cg = calculate_center_of_mass(drone)
+    mass_kg = calculate_total_mass(drone) / 1000
+
+    if len(drone.motors) != 4:
+        raise ValueError("Trim solver requires four motors.")
+
+    columns = []
+
+    for motor in drone.motors:
+
+        x, y, z = np.asarray(motor.get_position()) - cg
+
+        kt = motor.get_thrust_coefficient()
+        kq = motor.get_torque_coefficient()
+        spin = motor.get_spin_direction()
+
+        columns.append([kt, y * kt, -x * kt, -spin * kq])
+
+    # Solve for squared rotor speeds, then convert the valid solution to RPM.
+    B = np.array(columns).T
+    target = np.array([mass_kg * GRAVITY, 0.0, 0.0, 0.0])
+
+    try:
+        omega_squared = np.linalg.solve(B, target)
+    except np.linalg.LinAlgError:
+        raise ValueError("Motor allocation matrix is singular.")
+
+    if np.any(omega_squared < -1e-8):
+        raise ValueError("Hover trim is not achievable.")
+
+    rpms = np.sqrt(np.maximum(omega_squared, 0)) * 60 / (2 * np.pi)
+
+    max_rpms = np.array([
+        motor.get_max_rpm()
+        for motor in drone.motors
+    ])
+
+    if np.any(rpms > max_rpms):
+        raise ValueError("Insufficient motor authority.")
+
+    return rpms

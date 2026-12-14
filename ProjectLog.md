@@ -43,3 +43,9 @@ in different scenarios of input
 
 *Goals for Final Project before Last Update*
 --> I want this project to serve as a physics calculator for any drone that I intend to build, so I want it to be able to take frame, motor, and other characteristics from a user who bought the parts or are looking online to build one, and wants to see a simulated output.
+
+*Day 25*
+* Moved the drone’s settings into a dictionary and expanded the GUI to edit component masses and positions, motor performance, and individual spin directions, with live center of gravity and inertia updates. 
+* Added a motor trim solver and made antennas default to an empty list.
+* Matlib plot was very slow to load the entire simulation, I initially decided to switch to Streamlist as an browser to display the GUI, but that was incompatible with ARM64. Instead, I looked online and watched some tutorials on how to create a local browser with HTML, CSS and Java, and integrated that into the project.
+* Went over all the code and made final comments to explain all code blocks.

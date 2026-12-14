@@ -1,14 +1,9 @@
-"""Interactive quadcopter mass and layout editor.
-
-Run with ``python -m drone_sim.main``. Lengths are in metres and masses in grams.
-"""
-
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 from matplotlib.widgets import TextBox
 
-from drone_sim.drone import Battery, Drone, FlightController, Frame, Motor, Propeller
+from drone_sim.drone import Battery, Drone, FlightController, Frame, Motor, Propeller, Component
 
 from drone_sim.mass_properties import (
     calculate_total_mass,
@@ -19,10 +14,39 @@ from drone_sim.mass_properties import (
 def create_editor():
     # These are the starting values. The text fields below update them while
     # the window is open.
-    arm_length = 0.25
-    motor_mass = 50.0
-    battery_mass = 200.0
-    frame_mass = 150.0
+    values = {
+        # Geometry
+        "arm_length": 0.25,
+
+        # Component masses (g)
+        "motor_mass": 50.0,
+        "battery_mass": 200.0,
+        "frame_mass": 150.0,
+        "fc_mass": 30.0,
+        "propeller_mass": 20.0,
+        "electronics_mass": 0.0,
+
+        # Battery position (m)
+        "battery_x": 0.0,
+        "battery_y": 0.0,
+        "battery_z": 0.0,
+
+        # Additional electronics position (m)
+        "electronics_x": 0.0,
+        "electronics_y": 0.0,
+        "electronics_z": 0.0,
+
+        # Motor performance
+        "k_t": 1e-6,
+        "k_q": 1e-7,
+        "max_rpm": 20000.0,
+
+        # Viewed from above: +1 is CCW and -1 is CW.
+        "motor_1_spin": 1,
+        "motor_2_spin": -1,
+        "motor_3_spin": 1,
+        "motor_4_spin": -1,
+    }
 
     # Each arm points toward a corner. Normalizing the directions keeps the
     # arm length equal to the center-to-motor distance.
@@ -33,27 +57,83 @@ def create_editor():
         return [(float(x * distance), float(y * distance), 0.0)
                 for x, y in directions]
 
-    # Build the drone from the same component objects shown in the table. The
-    # flight controller and propeller masses stay fixed for now.
+    # Build the drone from the same component objects shown in the table.
+    # These defaults are updated from the GUI text boxes below.
+    arm_length = values["arm_length"]
     positions_now = positions(arm_length)
-    frame = Frame(frame_mass, (arm_length * 2, arm_length * 2, 0.02), positions_now)
-    motors = [Motor(motor_mass, p, 1e-6, 1e-7, 12.0, 20000,
-                    1 if index % 2 == 0 else -1)
-              for index, p in enumerate(positions_now)]
-    
-    battery = Battery(battery_mass, (0.0, 0.0, 0.0), 0.0, 12.0)
-    flight_controller = FlightController(30.0, (0.0, 0.0, 0.0), [])
-    propellers = [Propeller(20.0, p, 0.13, 0.05) for p in positions_now]
-    drone = Drone(frame, motors, battery, flight_controller, propellers, [], [])
+
+    frame = Frame(
+        values["frame_mass"],
+        (arm_length * 2, arm_length * 2, 0.02),
+        positions_now
+    )
+
+    motors = [
+        Motor(
+            values["motor_mass"],
+            p,
+            values["k_t"],
+            values["k_q"],
+            12.0,
+            values["max_rpm"],
+            values[f"motor_{index + 1}_spin"]
+        )
+        for index, p in enumerate(positions_now)
+    ]
+
+    battery = Battery(
+        values["battery_mass"],
+        (
+            values["battery_x"],
+            values["battery_y"],
+            values["battery_z"]
+        ),
+        0.0,
+        12.0
+    )
+
+    flight_controller = FlightController(
+        values["fc_mass"],
+        (0.0, 0.0, 0.0),
+        []
+    )
+
+    propellers = [
+        Propeller(
+            values["propeller_mass"],
+            p,
+            0.13,
+            0.05
+        )
+        for p in positions_now
+    ]
+
+    electronics = Component(
+        values["electronics_mass"],
+        (
+            values["electronics_x"],
+            values["electronics_y"],
+            values["electronics_z"]
+        )
+    )
+
+    drone = Drone(
+        frame,
+        motors,
+        battery,
+        flight_controller,
+        propellers,
+        antennas=[],
+        additional_components=[electronics]
+    )
 
     # Keep the drawing, component table, and controls in separate areas so
     # changing a value does not require rebuilding the whole figure.
-    fig = plt.figure(figsize=(14, 8), facecolor="#f3f6fb")
-    ax = fig.add_axes([0.05, 0.41, 0.40, 0.45], facecolor="#fbfcff")
-    table_ax = fig.add_axes([0.49, 0.41, 0.48, 0.45], facecolor="#fbfcff")
+    fig = plt.figure(figsize=(16, 10), facecolor="#f3f6fb")
+    ax = fig.add_axes([0.05, 0.53, 0.40, 0.37], facecolor="#fbfcff")
+    table_ax = fig.add_axes([0.49, 0.53, 0.48, 0.37], facecolor="#fbfcff")
 
-    fig.suptitle("Quadcopter mass and layout editor", y=0.98, fontsize=17,
-                 weight="bold", color="#26334a")
+    fig.suptitle("Quadcopter mass and layout editor", y=0.98, fontsize=17, weight="bold", color="#26334a")
     
     ax.set_title("Top view", loc="left", fontsize=12, color="#37445b", pad=10)
     ax.set_aspect("equal")
@@ -63,86 +143,217 @@ def create_editor():
 
     ax.spines[["top", "right"]].set_visible(False)
 
-    arm_lines = [ax.plot([], [], color="#72809a", linewidth=6,
-                         solid_capstyle="round", zorder=1)[0] for _ in range(4)]
-    motor_scatter = ax.scatter([], [], s=420, color="#3478c8", edgecolors="white",
-                               linewidths=2, zorder=3, label="Motors")
-    battery_shape = Rectangle((-0.09, -0.055), 0.18, 0.11,
-                              facecolor="#f0a23b", edgecolor="white",
-                              linewidth=2, zorder=2, label="Battery")
+    arm_lines = [ax.plot([], [], color="#72809a", linewidth=6, solid_capstyle="round", zorder=1)[0] for _ in range(4)]
+    motor_scatter = ax.scatter([], [], s=420, color="#3478c8", edgecolors="white", linewidths=2, zorder=3, label="Motors")
+    battery_shape = Rectangle((-0.09, -0.055), 0.18, 0.11, facecolor="#f0a23b", edgecolor="white", linewidth=2, zorder=2, label="Battery")
     
     ax.add_patch(battery_shape)
-    ax.scatter([0], [0], s=55, marker="s", color="#46536b", edgecolors="white",
-               linewidths=1, zorder=4, label="Frame center")
+    ax.scatter([0], [0], s=55, marker="s", color="#46536b", edgecolors="white", linewidths=1, zorder=4, label="Frame center")
+    cg_marker = ax.scatter(
+        [],
+        [],
+        s=100,
+        marker="x",
+        color="#dc2626",
+        linewidths=2.5,
+        zorder=6,
+        label="Center of gravity"
+    )
+
+    electronics_marker = ax.scatter(
+        [],
+        [],
+        s=80,
+        marker="D",
+        color="#16a34a",
+        edgecolors="white",
+        zorder=5,
+        label="Electronics"
+    )
     ax.legend(loc="upper right", frameon=False)
 
     table_ax.axis("off")
-    # The user can type a value and press Enter to update the model.
-    fields = [
-        ("Arm length (m)", arm_length, 0.10, 0.60),
-        ("Motor mass (g)", motor_mass, 10, 300),
-        ("Battery mass (g)", battery_mass, 50, 1000),
-        ("Frame mass (g)", frame_mass, 50, 1000),
+
+    # Editable fields:
+    # (dictionary key, display label, minimum, maximum)
+
+    field_groups = [
+        (
+            "Geometry and mass",
+            [
+                ("arm_length", "Arm length (m)", 0.05, 1.0),
+                ("frame_mass", "Frame (g)", 1, 5000),
+                ("motor_mass", "Motor (g)", 1, 1000),
+                ("battery_mass", "Battery (g)", 1, 5000),
+                ("fc_mass", "FC (g)", 1, 500),
+                ("propeller_mass", "Propeller (g)", 1, 500),
+            ]
+        ),
+        (
+            "Component placement",
+            [
+                ("battery_x", "Battery X (m)", -1, 1),
+                ("battery_y", "Battery Y (m)", -1, 1),
+                ("battery_z", "Battery Z (m)", -1, 1),
+                ("electronics_mass", "Electronics (g)", 0, 5000),
+                ("electronics_x", "Electronics X (m)", -1, 1),
+                ("electronics_y", "Electronics Y (m)", -1, 1),
+                ("electronics_z", "Electronics Z (m)", -1, 1),
+            ]
+        ),
+        (
+            "Motor performance",
+            [
+                ("k_t", "Thrust coeff.", 1e-10, 1e-2),
+                ("k_q", "Torque coeff.", 1e-10, 1e-2),
+                ("max_rpm", "Maximum RPM", 100, 100000),
+                ("motor_1_spin", "Motor 1 spin (+1/-1)", -1, 1),
+                ("motor_2_spin", "Motor 2 spin (+1/-1)", -1, 1),
+                ("motor_3_spin", "Motor 3 spin (+1/-1)", -1, 1),
+                ("motor_4_spin", "Motor 4 spin (+1/-1)", -1, 1),
+            ]
+        )
     ]
 
-    # Give the live results most of the lower row and keep the input fields in
-    # a smaller panel beside them.
-    stats_ax = fig.add_axes([0.05, 0.07, 0.63, 0.27], facecolor="#eaf0f8")
+    entries = {}
+    field_limits = {}
+
+    # Create three columns of input fields
+    for col, (title, fields) in enumerate(field_groups):
+
+        left = 0.05 + col * 0.315
+        fig.text(
+            left,
+            0.475,
+            title,
+            fontsize=11,
+            weight="bold",
+            color="#37445b"
+        )
+
+        for row, (key, label, minimum, maximum) in enumerate(fields):
+
+            y = 0.43 - row * 0.038
+            fig.text(
+                left,
+                y + 0.012,
+                label,
+                fontsize=9,
+                va="center",
+                color="#37445b"
+            )
+
+            entry_ax = fig.add_axes([
+                left + 0.14,
+                y,
+                0.13,
+                0.026
+            ])
+
+            entries[key] = TextBox(
+                entry_ax,
+                "",
+                initial=f"{values[key]:g}",
+                color="#ffffff",
+                hovercolor="#f3f6fb"
+            )
+            field_limits[key] = (minimum, maximum)
+
+    # Live mass properties panel
+    stats_ax = fig.add_axes([0.05, 0.035, 0.90, 0.135], facecolor="#eaf0f8")
+
     stats_ax.set_xticks([])
     stats_ax.set_yticks([])
+
     for spine in stats_ax.spines.values():
         spine.set_color("#dce3ed")
-    stats_ax.set_title("Live mass properties", loc="left", fontsize=10,
-                       color="#37445b", pad=7)
-    stats_text = stats_ax.text(0.02, 0.83, "", va="top", ha="left",
-                               fontsize=8, family="monospace", color="#26334a",
-                               transform=stats_ax.transAxes)
 
-    controls_ax = fig.add_axes([0.72, 0.07, 0.25, 0.27], facecolor="#eaf0f8")
-    controls_ax.set_xticks([])
-    controls_ax.set_yticks([])
-    for spine in controls_ax.spines.values():
-        spine.set_color("#dce3ed")
-    controls_ax.set_title("Adjust values", loc="left", fontsize=10,
-                          color="#37445b", pad=7)
-    field_ys = (0.255, 0.195, 0.135, 0.075)
-    entry_axes = [fig.add_axes([0.82, y, 0.13, 0.035]) for y in field_ys]
-    label_centers = (0.765, 0.543, 0.320, 0.098)
-    for (label, _value, _minimum, _maximum), y in zip(fields, label_centers):
-        controls_ax.text(0.04, y, label, ha="left", va="center", fontsize=8,
-                         color="#37445b", transform=controls_ax.transAxes)
-    entries = [TextBox(axis, "", initial=f"{value:g}", color="#ffffff",
-                       hovercolor="#f3f6fb", label_pad=0.04)
-               for axis, (label, value, _minimum, _maximum)
-               in zip(entry_axes, fields)]
-    
-    fig._editor_widgets = entries  # Keep the text boxes alive for Matplotlib.
-    values = [field[1] for field in fields]
+    stats_ax.set_title(
+        "Live mass properties",
+        loc="left",
+        fontsize=10,
+        color="#37445b",
+        pad=7
+    )
+
+    stats_text = stats_ax.text(
+        0.02,
+        0.85,
+        "",
+        va="top",
+        ha="left",
+        fontsize=9,
+        family="monospace",
+        color="#26334a",
+        transform=stats_ax.transAxes
+    )
+
+    # Keep widgets alive
+    fig._editor_widgets = list(entries.values())
 
     table = None
 
     def update(_value):
         nonlocal table
-        # Arm length sets the motor positions. Update the existing component
-        # objects so the table and drone model always show the same values.
-        arm, m_mass, b_mass, f_mass = values
+
+        arm = values["arm_length"]
         positions_now = positions(arm)
 
-        frame.mass = f_mass
+        # Update frame
+        frame.mass = values["frame_mass"]
         frame.dimensions = (arm * 2, arm * 2, 0.02)
         frame.motor_positions = positions_now
-        battery.mass = b_mass
 
+        # Update battery
+        battery.mass = values["battery_mass"]
+        battery.position = (
+            values["battery_x"],
+            values["battery_y"],
+            values["battery_z"]
+        )
+
+        # Update flight controller
+        flight_controller.mass = values["fc_mass"]
+
+        # Update additional electronics
+        electronics.mass = values["electronics_mass"]
+        electronics.position = (
+            values["electronics_x"],
+            values["electronics_y"],
+            values["electronics_z"]
+        )
+
+        # Update motors and propellers
         for index, (motor, position, propeller) in enumerate(zip(motors, positions_now, propellers)):
-            motor.mass = m_mass
+            motor.mass = values["motor_mass"]
             motor.position = position
-            motor.spin_direction = 1 if index % 2 == 0 else -1
+            motor.k_t = values["k_t"]
+            motor.k_q = values["k_q"]
+            motor.max_rpm = values["max_rpm"]
+            motor.spin_direction = values[f"motor_{index + 1}_spin"]
+
+            propeller.mass = values["propeller_mass"]
             propeller.position = position
 
+
+        # Battery and electronics positions are updated in the drawing, while the arm lines and motor positions are updated to reflect the new arm length. 
+        # The component table is also updated to show the current mass and centroid positions of each component. 
+        # Finally, the live mass properties panel is updated with the total mass, center of gravity, and inertia tensor of the drone.
         for line, direction in zip(arm_lines, directions):
             line.set_data([0, direction[0] * arm], [0, direction[1] * arm])
         motor_scatter.set_offsets(np.array(positions_now)[:, :2])
-        extent = arm * 1.25
+        battery_shape.set_xy((
+            values["battery_x"] - battery_shape.get_width() / 2,
+            values["battery_y"] - battery_shape.get_height() / 2
+        ))
+
+        extent = max(
+            arm * 1.25,
+            abs(values["battery_x"]) + 0.12,
+            abs(values["battery_y"]) + 0.12,
+            abs(values["electronics_x"]) + 0.05,
+            abs(values["electronics_y"]) + 0.05
+        )
         ax.set_xlim(-extent, extent)
         ax.set_ylim(-extent, extent)
 
@@ -150,11 +361,18 @@ def create_editor():
         rows = []
         for component, label, status in [
             (frame, "Frame", "Variable"),
-            *[(motor, f"Motor {i + 1}", "Variable") for i, motor in enumerate(motors)],
+            *[
+                (motor, f"Motor {i + 1}", "Variable")
+                for i, motor in enumerate(motors)
+            ],
             (battery, "Battery", "Variable"),
-            (flight_controller, "Flight controller", "Fixed"),
-            *[(propeller, f"Propeller {i + 1}", "Fixed mass")
-              for i, propeller in enumerate(propellers)],
+            (flight_controller, "Flight controller", "Variable"),
+            *[
+                (propeller, f"Propeller {i + 1}", "Variable")
+                for i, propeller in enumerate(propellers)
+            ],
+
+            (electronics, "Other electronics", "Variable"),
         ]:
             x, y, z = component.get_position()
             rows.append([label, f"{component.get_mass():.1f}", f"({x:.3f}, {y:.3f}, {z:.3f})", status])
@@ -195,6 +413,16 @@ def create_editor():
         mass = calculate_total_mass(drone)
         cg = calculate_center_of_mass(drone)
         inertia = calculate_inertia_tensor(drone)
+
+        # Update the markers for the center of gravity and electronics positions.
+        cg_marker.set_offsets([[cg[0], cg[1]]])
+        electronics_marker.set_offsets([[
+            values["electronics_x"],
+            values["electronics_y"]
+        ]])
+        electronics_marker.set_visible(values["electronics_mass"] > 0)
+
+        # Update the live mass properties text box with the current mass, center of gravity, and inertia tensor.
         tensor_rows = "\n".join(
             "  [" + ", ".join(f"{value:.6f}" for value in row) + "]"
             for row in inertia
@@ -206,27 +434,43 @@ def create_editor():
         )
         fig.canvas.draw_idle()
 
-    def submit_entry(index, text):
-        # Ignore invalid text and keep entered values in a sensible range.
+    def submit_entry(key, text):
+        previous_value = values[key]
+
         try:
             value = float(text)
             if not np.isfinite(value):
-                raise ValueError
-        except ValueError:
-            entries[index].set_val(f"{values[index]:g}")
-            return
-        
-        _label, _initial, minimum, maximum = fields[index]
-        values[index] = min(max(value, minimum), maximum)
-        entries[index].set_val(f"{values[index]:g}")
+                raise ValueError("Value must be finite.")
+
+            minimum, maximum = field_limits[key]
+            if not minimum <= value <= maximum:
+                raise ValueError(f"Value must be between {minimum} and {maximum}.")
+            if key.endswith("_spin") and value not in (-1, 1):
+                raise ValueError("Spin direction must be +1 or -1.")
+
+            values[key] = value
+
+        except ValueError as error:
+            print(f"Invalid input for {key}: {error}")
+            values[key] = previous_value
+
+        # Update text without triggering another callback
+        entry = entries[key]
+        previous_event_state = entry.eventson
+        try:
+            entry.eventson = False
+            entry.set_val(f"{values[key]:g}")
+        finally:
+            entry.eventson = previous_event_state
+
         update(None)
 
-    # Connect the text boxes to the update function. The lambda captures the index so each box updates the correct value.
-    for index, entry in enumerate(entries):
-        entry.on_submit(lambda text, i=index: submit_entry(i, text))
+
+    # Connect each text box to its dictionary key
+    for key, entry in entries.items():
+        entry.on_submit(lambda text, k=key: submit_entry(k, text))
     update(None)
     return fig, drone, frame, motors, battery
-
 
 if __name__ == "__main__":
     editor = create_editor()

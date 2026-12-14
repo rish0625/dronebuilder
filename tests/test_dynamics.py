@@ -6,6 +6,7 @@ from drone_sim.dynamics import equations_of_motion
 from drone_sim.forces import calculate_hover_rpm
 
 
+# Build a balanced test quad without starting the desktop editor.
 @pytest.fixture
 def drone():
     arm = 0.25 / np.sqrt(2)
@@ -34,6 +35,7 @@ def state():
     return result
 
 
+# Check free fall, hover, thrust direction, and attitude response.
 def test_free_fall_acceleration(drone, state):
     result = equations_of_motion(0, state, drone, [0] * 4)
     np.testing.assert_allclose(result[3:6], [0, 0, -9.81])

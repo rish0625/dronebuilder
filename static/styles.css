@@ -1,0 +1,54 @@
+/* Set the shared color palette, font stack, and page background. */
+:root { color-scheme: light; font: 15px/1.5 Inter, Aptos, "Segoe UI", system-ui, sans-serif; color: #182438; background: #edf2fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+
+/* Style the title banner and keep page content centered. */
+    header { padding: 25px max(22px, calc((100vw - 1180px)/2)); color: white; background: linear-gradient(115deg, #10243e 0%, #263b68 58%, #4b3c82 100%); border-bottom: 3px solid #45d6c5; }
+    header h1 { margin: 0; font-size: 26px; letter-spacing: -.04em; }
+    header p { margin: 4px 0 0; color: #c8d7f1; }
+    main { max-width: 1180px; padding: 22px; margin: auto; }
+    nav { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
+    button, .tab { font: inherit; }
+
+/* Distinguish active navigation and give content panels a consistent surface. */
+    .tab { cursor: pointer; border: 1px solid #d2dced; border-radius: 9px; padding: 9px 16px; background: #fff; color: #465671; transition: .16s ease; box-shadow: 0 2px 6px #1527460b; }
+    .tab:hover { border-color: #8ca6ce; color: #233d6a; transform: translateY(-1px); }
+    .tab.active, button.primary { color: white; background: linear-gradient(110deg, #276bba, #5749a5); border-color: transparent; box-shadow: 0 5px 14px #4358a52b; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: white; border: 1px solid #dce5f1; border-radius: 13px; padding: 19px; margin-bottom: 16px; box-shadow: 0 5px 18px #1e355010; }
+    .welcome { padding: 25px; color: white; background: linear-gradient(120deg, #172c4c, #364d81 62%, #53468b); border: 0; }
+    .welcome .eyebrow { color: #83e6dc; text-transform: uppercase; letter-spacing: .13em; font-size: 11px; font-weight: 750; }
+    .welcome h2 { max-width: 760px; margin: 8px 0; font-size: clamp(23px, 3.4vw, 34px); line-height: 1.15; letter-spacing: -.035em; }
+    .welcome p { max-width: 780px; color: #d7e2f4; margin-bottom: 0; }
+
+/* Arrange form fields, guidance cards, and result metrics responsively. */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px 18px; }
+    label { display: block; color: #465671; font-size: 13px; font-weight: 600; }
+    input { display: block; width: 100%; margin-top: 5px; padding: 9px 10px; border: 1px solid #cbd7e7; border-radius: 7px; font: inherit; color: #182438; background: #fcfdff; }
+    input:focus { outline: 3px solid #6c8de833; border-color: #5878cc; }
+    h2 { font-size: 19px; margin: 0 0 13px; letter-spacing: -.015em; }
+    h3 { font-size: 14px; margin: 18px 0 10px; color: #31486d; }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 13px; }
+    .guide-card { padding: 16px; border: 1px solid #e0e7f1; border-radius: 10px; background: #fbfcff; }
+    .guide-card b { display: block; margin-bottom: 5px; color: #253c63; }
+    .guide-card p, .guide-card ul { margin: 0; color: #596983; font-size: 14px; }
+    .guide-card ul { padding-left: 18px; }
+    .note { padding: 12px 14px; background: #eff8f8; border-left: 3px solid #35bdb1; border-radius: 6px; color: #395c69; }
+    .layout { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(350px, 1.2fr); gap: 16px; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .metric { background: #f1f5fb; border: 1px solid #e5ebf5; border-radius: 9px; padding: 12px; }
+    .metric span { display: block; color: #64748b; font-size: 12px; }
+    .metric strong { display: block; margin-top: 3px; font-size: 19px; color: #2c4f82; }
+
+/* Keep supporting text, errors, buttons, and charts visually distinct. */
+    .muted { color: #64748b; font-size: 13px; }
+    .error { color: #b42318; min-height: 1.3em; }
+    button { cursor: pointer; border: 1px solid #cbd7e7; border-radius: 8px; padding: 9px 14px; background: white; }
+    button:disabled { opacity: .6; cursor: wait; }
+    svg { width: 100%; min-height: 275px; background: #fbfcff; border: 1px solid #e5eaf1; border-radius: 8px; }
+    pre { overflow-x: auto; padding: 11px; background: #f3f6fb; border-radius: 7px; }
+
+/* Stack the design form and preview on smaller screens. */
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } main { padding: 14px; } }

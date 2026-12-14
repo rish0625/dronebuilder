@@ -1,6 +1,4 @@
-"Drone movement comes directly fromt the motors, and this file serves to model a motor "
-"and its behavior. The motor is modeled as a simple first-order system with a time constant "
-"and a maximum speed. "
+"""Static motor and propeller force calculations using RPM and SI coefficients."""
 
 # Motor Basics: T = k_t*omega^2, where T is thrust, k_t is the thrust constant, and omega is the angular velocity in rad/s.
 # Q = k_q * omega^2, where Q is torque, k_q is the torque constant, and omega is the angular velocity in rad/s.

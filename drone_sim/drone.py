@@ -3,6 +3,7 @@
 
 # Collection of physical components that make up a drone, including the frame, motors, battery, flight controller, propellers, antennas, and any additional components. Each component has its own mass and position, which are used to calculate the overall mass properties of the drone.
 class Drone:
+    # Group component objects so mass and inertia calculations can process them uniformly.
     def __init__(self, frame, motors, battery, flight_controller, propellers, antennas=None, additional_components=None):
         """Initialize the Drone class with its dimensions, motor positions, additional component masses, and their positions."""
         self.frame = frame
@@ -10,9 +11,10 @@ class Drone:
         self.battery = battery
         self.flight_controller = flight_controller
         self.propellers = propellers
-        self.antennas = antennas
+        self.antennas = antennas or []
         self.additional_components = additional_components or []
 
+    # Return every installed part, including optional accessories.
     def get_components(self):
         return (
             [self.frame]
@@ -35,7 +37,10 @@ class Drone:
             for motor in self.motors
         ]
 
-# Frame class represents the physical frame of the drone, including its mass, dimensions, motor positions, and position in space.
+# Component classes store the mass and location data used by the physics model.
+# The frame also records the layout geometry; motors store their performance coefficients.
+# The battery and other components carry the same mass-and-position interface for mass properties.
+# The frame represents the central structure and motor mounting locations.
 class Frame:
     def __init__(self, mass, dimensions, motor_positions,
                  position=(0.0, 0.0, 0.0)):
@@ -57,7 +62,6 @@ class Frame:
     def get_position(self):
         return self.position
 
-# Motor class represents a drone motor, including its mass, position, thrust and torque coefficients, input voltage, maximum RPM, and spin direction.
 class Motor:
     def __init__(self, mass, position, k_t, k_q, input_voltage, max_rpm, spin_direction):
         self.mass = mass  # Mass of the motor
@@ -66,7 +70,7 @@ class Motor:
         self.k_q = k_q  # Torque coefficient
         self.input_voltage = input_voltage  # Input voltage to the motor
         self.max_rpm = max_rpm  # Maximum revolutions per minute
-        self.spin_direction = spin_direction  # Spin direction of the motor (1 for clockwise, -1 for counterclockwise)
+        self.spin_direction = spin_direction  # Spin direction of the motor (1 for CCW, -1 for CW when viewed from above)
 
     def get_input_voltage(self):
         return self.input_voltage
@@ -92,6 +96,7 @@ class Motor:
 
 
 class Battery:
+    # Battery mass and placement affect the center of gravity and inertia.
     def __init__(self, mass, position, capacity, voltage):
         self.mass = mass  # Mass of the battery
         self.position = position  # Position of the battery on the drone
@@ -112,6 +117,7 @@ class Battery:
 
 
 class FlightController:
+    # Flight-controller properties are stored like other drone components.
     def __init__(self, mass, position, sensors):
         self.mass = mass  # Mass of the flight controller
         self.position = position  # Position of the flight controller on the drone
@@ -127,6 +133,7 @@ class FlightController:
         return self.sensors
 
 class Propeller:
+    # Propeller mass is modeled; diameter and pitch are retained as design data.
     def __init__(self, mass, position, diameter, pitch):
         self.mass = mass  # Mass of the propeller
         self.position = position  # Position of the propeller on the drone
@@ -146,6 +153,7 @@ class Propeller:
         return self.pitch
 
 class Antenna:
+    # Optional antenna data lets accessories contribute to total mass properties.
     def __init__(self, mass, position, frequency_range, input_voltage):
         self.mass = mass  # Mass of the antenna
         self.position = position  # Position of the antenna on the drone
@@ -165,6 +173,7 @@ class Antenna:
         return self.input_voltage
 
 class Component:
+    # Generic component for additional payloads such as wiring or electronics.
     def __init__(self, mass, position):
         self.mass = mass  # Mass of the component
         self.position = position  # Position of the component on the drone

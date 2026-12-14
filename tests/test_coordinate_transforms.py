@@ -8,6 +8,7 @@ from drone_sim.coordinate_transforms import (
 )
 
 
+# Check that Euler angles produce valid rotation matrices.
 def test_zero_rotation():
     R = rotation_matrix(0, 0, 0)
     assert np.allclose(R, np.eye(3))
@@ -23,6 +24,7 @@ def test_rotation_determinant():
     assert np.isclose(np.linalg.det(R), 1)
 
 
+# Check that frame conversions preserve vector length and invert each other.
 def test_vector_magnitude():
     vector = np.array([1, 2, 3])
     rotated = body_to_world(vector, 0.3, 0.5, 0.7)
@@ -41,6 +43,7 @@ def test_inverse_transformation():
     assert np.allclose(original, recovered)
 
 
+# Check expected axis behavior and body-rate conversion at level attitude.
 def test_pitch_rotation():
     thrust = np.array([0, 0, 10])
     rotated = body_to_world(thrust, 0, np.deg2rad(30), 0)
