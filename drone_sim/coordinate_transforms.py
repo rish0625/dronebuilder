@@ -1,6 +1,5 @@
 """
-Coordinate transformations between the drone's
-body frame and the world frame.
+Coordinate transformations between the drone's body frame and the world frame.
 
 Convention:
     +X: Forward
