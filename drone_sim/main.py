@@ -1,5 +1,4 @@
-# This was my initial attempt at a GUI for editing the drone mass model. It is not currently used in the main simulation, but it can be run as a standalone script to visualize and modify the drone's mass properties. 
-# The GUI allows users to adjust component masses, positions, and motor performance.
+# Standalone GUI for editing component masses, positions, and motor settings.
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -339,9 +338,7 @@ def create_editor():
             propeller.position = position
 
 
-        # Battery and electronics positions are updated in the drawing, while the arm lines and motor positions are updated to reflect the new arm length. 
-        # The component table is also updated to show the current mass and centroid positions of each component. 
-        # Finally, the live mass properties panel is updated with the total mass, center of gravity, and inertia tensor of the drone.
+        # Refresh the drawing, component table, and mass properties panel.
         for line, direction in zip(arm_lines, directions):
             line.set_data([0, direction[0] * arm], [0, direction[1] * arm])
         motor_scatter.set_offsets(np.array(positions_now)[:, :2])
@@ -411,8 +408,7 @@ def create_editor():
 
         table_ax.set_title("Component masses and centroid positions",
                            loc="left", fontsize=12, color="#37445b", pad=12)
-        # Mass is stored in grams, while the inertia function converts it to
-        # kilograms. The center of gravity stays in metres.
+        # Inertia uses kilograms; center of gravity uses metres.
         mass = calculate_total_mass(drone)
         cg = calculate_center_of_mass(drone)
         inertia = calculate_inertia_tensor(drone)
@@ -425,7 +421,7 @@ def create_editor():
         ]])
         electronics_marker.set_visible(values["electronics_mass"] > 0)
 
-        # Update the live mass properties text box with the current mass, center of gravity, and inertia tensor.
+        # Show the current mass, center of gravity, and inertia tensor.
         tensor_rows = "\n".join(
             "  [" + ", ".join(f"{value:.6f}" for value in row) + "]"
             for row in inertia

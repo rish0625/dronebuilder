@@ -1,20 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <!-- Declare UTF-8 so engineering symbols and punctuation render correctly. -->
+  <!-- Use UTF-8 text encoding. -->
   <meta charset="utf-8">
-  <!-- Keep the form and SVG previews usable on narrow phone-sized screens. -->
+  <!-- Support narrow screens. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DroneBuilder</title>
-  <!-- The Python server maps this URL to the local static/styles.css file. -->
+  <!-- Load the app styles. -->
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
 <header><h1>DroneBuilder</h1><p>Browser based quadcopter design and flight analysis</p></header>
 <main>
-  <!-- data-panel values connect these buttons to the section IDs below;
-       static/app.js toggles the active class when a tab is selected. -->
-  <!-- Tabs guide users from project instructions through design and results. -->
+  <!-- Each tab opens the panel with the matching ID. -->
   <nav>
     <button class="tab active" data-panel="overview">Start here</button>
     <button class="tab" data-panel="design">Design</button>
@@ -22,7 +20,7 @@
     <button class="tab" data-panel="simulation">Simulation</button>
   </nav>
 
-  <!-- Explain the project workflow, input units, outputs, and model assumptions. -->
+  <!-- Project instructions and model assumptions. -->
   <section id="overview" class="panel active">
     <div class="card welcome">
       <div class="eyebrow">DroneBuilder · design guide</div>
@@ -48,15 +46,13 @@
     </div>
   </section>
 
-  <!-- Collect design inputs and display the drone's plan-view layout. -->
+  <!-- Design inputs and top-down layout. -->
   <section id="design" class="panel">
     <div class="layout">
       <div class="card">
         <h2>Drone configuration</h2>
         <div class="grid">
-          <!-- data-key names are the configuration keys consumed by app.js and app.py.
-               min/step/value provide sensible browser controls and starter values;
-               Python performs the authoritative validation for submitted requests. -->
+          <!-- data-key connects each input to the API configuration. -->
           <label>Arm length (m)<input data-key="arm_length" type="number" min="0.05" max="1" step="0.01" value="0.25"></label>
           <label>Frame mass (g)<input data-key="frame_mass" type="number" min="1" step="1" value="150"></label>
           <label>Each motor mass (g)<input data-key="motor_mass" type="number" min="1" step="1" value="50"></label>
@@ -73,8 +69,7 @@
         </div>
         <h3>Motor spin viewed from above (+1 CCW, −1 CW)</h3>
         <div class="grid">
-          <!-- data-spin marks each motor's rotation sign; app.js collects them
-               in DOM order so the values line up with the four motor objects. -->
+          <!-- data-spin marks each motor's rotation direction. -->
           <label>Motor 1<input data-spin="0" type="number" min="-1" max="1" step="2" value="1"></label>
           <label>Motor 2<input data-spin="1" type="number" min="-1" max="1" step="2" value="-1"></label>
           <label>Motor 3<input data-spin="2" type="number" min="-1" max="1" step="2" value="1"></label>
@@ -82,8 +77,7 @@
         </div>
         <h3>Component position (m)</h3>
         <div class="grid">
-          <!-- data-position groups coordinates by component and data-axis maps
-               0/1/2 to X/Y/Z, the coordinate order used by the physics model. -->
+          <!-- data-position and data-axis identify each coordinate. -->
           <label>Battery X<input data-position="battery" data-axis="0" type="number" min="-1" max="1" step="0.01" value="0"></label>
           <label>Battery Y<input data-position="battery" data-axis="1" type="number" min="-1" max="1" step="0.01" value="0"></label>
           <label>Battery Z<input data-position="battery" data-axis="2" type="number" min="-1" max="1" step="0.01" value="0"></label>
@@ -94,17 +88,17 @@
       </div>
       <div class="card">
         <h2>Top view</h2>
-        <!-- app.js generates SVG shapes here after /api/analyze returns the CG. -->
+        <!-- app.js draws the layout here. -->
         <svg id="layout" viewBox="0 0 440 320" role="img" aria-label="Top view of the drone layout"></svg>
         <p class="muted">Blue circles: motors · orange square: battery · green diamond: other electronics · red cross: center of gravity</p>
         <div id="design-metrics" class="metrics"></div>
-        <!-- Separate error regions keep each workflow's messages close to its controls. -->
+        <!-- Show design errors here. -->
         <div id="design-error" class="error"></div>
       </div>
     </div>
   </section>
 
-  <!-- Show mass properties and calculated hover and trim performance. -->
+  <!-- Mass properties and hover results. -->
   <section id="analysis" class="panel">
     <div class="card">
       <h2>Flight analysis</h2>
@@ -117,7 +111,7 @@
     </div>
   </section>
 
-  <!-- Let the user set RPMs and inspect the simulated altitude curve. -->
+  <!-- Set motor speeds and view the altitude simulation. -->
   <section id="simulation" class="panel">
     <div class="card">
       <h2>Flight simulation</h2>
@@ -135,13 +129,13 @@
       </div>
       <p><button id="simulate" class="primary">Run simulation</button></p>
       <div id="simulation-error" class="error"></div>
-      <!-- app.js draws the server's time_s/altitude_m samples into this chart. -->
+      <!-- app.js draws the altitude chart here. -->
       <svg id="trajectory" viewBox="0 0 800 360" role="img" aria-label="Altitude versus time"></svg>
       <p id="simulation-result" class="muted"></p>
     </div>
   </section>
 </main>
-<!-- defer lets the browser parse the controls before app.js queries their IDs. -->
+<!-- Wait until the page is parsed before running app.js. -->
 <script src="/static/app.js" defer></script>
 </body>
 </html>

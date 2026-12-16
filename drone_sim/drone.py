@@ -1,7 +1,7 @@
-#This is a drone simulation class that stores drone mass, dimensions, motor positions, and the additional component mass and positions outside of the main drone structure.
-#Additionally, it contains classes for the frame, motor, battery, flight controller, and propeller, each with their own mass, position, and other relevant properties.
+# Store the drone's parts, dimensions, masses, and positions.
+# Each part has its own class and properties.
 
-# Collection of physical components that make up a drone, including the frame, motors, battery, flight controller, propellers, antennas, and any additional components. Each component has its own mass and position, which are used to calculate the overall mass properties of the drone.
+# Collect the drone parts used in mass and inertia calculations.
 class Drone:
     # Group component objects so mass and inertia calculations can process them uniformly.
     def __init__(self, frame, motors, battery, flight_controller, propellers, antennas=None, additional_components=None):
@@ -37,10 +37,8 @@ class Drone:
             for motor in self.motors
         ]
 
-# Component classes store the mass and location data used by the physics model.
-# The frame also records the layout geometry; motors store their performance coefficients.
-# The battery and other components carry the same mass-and-position interface for mass properties.
-# The frame represents the central structure and motor mounting locations.
+# Each component stores its mass and position. The frame also stores the
+# motor layout, and motors store their performance values.
 class Frame:
     def __init__(self, mass, dimensions, motor_positions,
                  position=(0.0, 0.0, 0.0)):

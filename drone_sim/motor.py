@@ -1,26 +1,25 @@
 """Static motor and propeller force calculations using RPM and SI coefficients."""
 
-# Motor Basics: T = k_t*omega^2, where T is thrust, k_t is the thrust constant, and omega is the angular velocity in rad/s.
-# Q = k_q * omega^2, where Q is torque, k_q is the torque constant, and omega is the angular velocity in rad/s.
+# Thrust: T = k_t * omega^2. Torque: Q = k_q * omega^2.
 
 
 
 import numpy as np
 
 def rpm_to_rad_s(rpm):
-    #Converting motor speed from RPM to rad/s.
+    # Convert RPM to radians per second.
     return rpm * (2 * np.pi / 60)
 
 
 def calculate_thrust(rpm, k_t):
-    #Calculating static propeller thrust in Newtons.
+    # Calculate thrust in newtons.
     omega = rpm_to_rad_s(rpm)
     thrust = k_t * omega**2
 
     return thrust
 
 def calculate_torque(rpm, k_q):
-    #Calculating static propeller torque in Newton-meters.
+    # Calculate torque in newton-metres.
     omega = rpm_to_rad_s(rpm)
 
     torque = k_q * omega**2

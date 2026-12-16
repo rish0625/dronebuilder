@@ -14,7 +14,7 @@ from drone_sim.coordinate_transforms import body_to_world
 
 GRAVITY = 9.81
 
-# This checks each RPM command and clamps it to the motor's physical range.
+# Clamp each RPM command to the motor's allowed range.
 def validate_motor_inputs(drone, motor_rpms):
     rpms = np.asarray(motor_rpms, dtype=float)
 
@@ -31,7 +31,7 @@ def validate_motor_inputs(drone, motor_rpms):
 
     return np.clip(rpms, 0, max_rpms)
 
-# This turns each motor's RPM into an upward force vector.
+# Convert each motor's RPM into an upward thrust vector.
 def calculate_motor_forces(drone, motor_rpms):
     rpms = validate_motor_inputs(drone, motor_rpms)
     forces = []
@@ -44,12 +44,12 @@ def calculate_motor_forces(drone, motor_rpms):
 
     return np.array(forces)
 
-# This adds the four individual motor forces into one total force vector.
+# Add the motor thrust vectors together.
 def calculate_total_thrust(drone, motor_rpms):
     forces = calculate_motor_forces(drone, motor_rpms)
     return np.sum(forces, axis=0)
 
-# This finds the torque caused by each motor's thrust acting away from the center of gravity.
+# Find the torque from each motor's thrust about the center of gravity.
 def calculate_thrust_moments(drone, motor_rpms):
     cg = calculate_center_of_mass(drone)
     forces = calculate_motor_forces(drone, motor_rpms)
@@ -68,7 +68,7 @@ def calculate_thrust_moments(drone, motor_rpms):
 
     return total_moment
 
-# This adds the propeller reaction torque from every spinning motor.
+# Add the reaction torque from each spinning propeller.
 def calculate_reaction_moments(drone, motor_rpms):
     rpms = validate_motor_inputs(drone, motor_rpms)
     total_moment = np.zeros(3)
@@ -89,24 +89,24 @@ def calculate_reaction_moments(drone, motor_rpms):
 
     return total_moment
 
-# This combines thrust torque and propeller reaction torque into the total body moment.
+# Combine thrust and propeller torques into the total body moment.
 def calculate_total_moments(drone, motor_rpms):
     thrust_moments = calculate_thrust_moments(drone, motor_rpms)
     reaction_moments = calculate_reaction_moments(drone, motor_rpms)
     return thrust_moments + reaction_moments
 
-# This converts the drone's gram mass to kilograms before calculating its weight.
+# Convert mass from grams to kilograms before finding weight.
 def calculate_gravity(drone):
     mass_kg = calculate_total_mass(drone) / 1000.0
     return np.array([0.0, 0.0, -mass_kg * GRAVITY])
 
-# This returns thrust minus weight for a drone that is held level.
+# Return net vertical force when the drone is level.
 def calculate_net_force_level(drone, motor_rpms):
     thrust = calculate_total_thrust(drone, motor_rpms)
     gravity = calculate_gravity(drone)
     return thrust + gravity
 
-# This solves for the shared RPM that makes total motor thrust equal the drone's weight.
+# Find the shared RPM that balances the drone's weight.
 def calculate_hover_rpm(drone):
     mass_kg = calculate_total_mass(drone) / 1000.0
     total_k_t = sum(
@@ -125,7 +125,7 @@ def calculate_hover_rpm(drone):
         raise ValueError("Insufficient motor thrust to hover.")
     return rpm_hover
 
-# This calculates upward thrust with every motor running at its maximum RPM.
+# Find total thrust with every motor at maximum RPM.
 def calculate_max_thrust(drone):
 
     max_rpms = [
@@ -138,7 +138,7 @@ def calculate_max_thrust(drone):
     return thrust[2]
 
 
-# This compares maximum upward thrust with the drone's weight to show its lift margin.
+# Compare maximum thrust with the drone's weight.
 def calculate_thrust_to_weight(drone):
     max_thrust = calculate_max_thrust(drone)
     weight = calculate_total_mass(drone) / 1000.0 * GRAVITY

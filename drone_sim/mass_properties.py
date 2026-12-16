@@ -1,11 +1,11 @@
-#This file serves to calculate the mass properties of a drone, including its total mass, center of mass, and moments of inertia.
+# Calculate total mass, center of mass, and inertia.
 
 "d -> drone, f -> frame, m -> motors, b -> battery, fc -> flight controller, p -> propellers, a -> antennas"
 
 
 import numpy as np
 
-#Logic for total mass: sum the masses of all components (drone, frame, motors, battery, flight controller, propellers, antennas).
+# Total mass is the sum of all component masses.
 def calculate_total_mass(drone):
     """Return total component mass in grams."""
     return sum(
@@ -13,8 +13,7 @@ def calculate_total_mass(drone):
         for component in drone.get_components()
     )
 
-#Logic for center of mass: calculate the weighted average position of all components, by multiplying each component's mass by its position, 
-#summing these products, and dividing by the total mass.
+# Center of mass is the mass-weighted average of component positions.
 def calculate_center_of_mass(drone):
     """Return center of gravity in metres; the gram scale cancels in the ratio."""
 
@@ -31,8 +30,8 @@ def calculate_center_of_mass(drone):
 
     return weighted_positions / total_mass
 
-# Logic for moments of inertia: calculate the inertia tensor of the drone by summing the contributions of each component,
-# which are calculated using the parallel axis theorem. The inertia tensor is a 3x3 matrix that describes the distribution of mass in the drone and its resistance to rotational motion about different axes.
+# Add each component's inertia using the parallel axis theorem.
+# The 3x3 tensor describes resistance to rotation around each axis.
 def calculate_inertia_tensor(drone):
     """Return the point-mass inertia tensor in kg*m^2.
 
@@ -52,7 +51,7 @@ def calculate_inertia_tensor(drone):
         # Position relative to center of mass
         r = position - center_of_mass
 
-        # Point-mass contribution to inertia tensor - dot product of r with itself, multiplied by mass, minus the outer product of r with itself, multiplied by mass.
+        # Add this point mass's contribution to the inertia tensor.
         inertia_tensor += mass_kg * (
             np.dot(r, r) * np.eye(3)
             - np.outer(r, r)
